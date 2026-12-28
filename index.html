@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=be06c6e4-2f19-4516-9df7-9e8ca13a61d9
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>千岛API - 帮助中心</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f8f8f8;
+            background-image: radial-gradient(circle, #c0c0c0 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 80px 20px 40px 20px;
+        }
+
+        /* --- 卡片基础样式 --- */
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e8e8e8;
+        }
+
+        /* --- 标题卡片 --- */
+        .title-card {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between; flex-wrap: nowrap;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 14px;
+            border-radius: 0;
+            margin-bottom: 20px;
+            box-shadow: none;
+            border: 1px solid rgba(255,255,255,0.5);
+            gap: 8px;
+        }
+
+        .title-card-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+
+        .title-card-avatar {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            flex-shrink: 0; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .title-card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .title-card-info { display: flex; flex-direction: column; gap: 0px; overflow: hidden; }
+        .title-card-name { font-size: 15px; font-weight: bold; color: #1a1a1a; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+        .title-card-sub { font-size: 10px; color: #888; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+
+        .title-card-right {
+            display: flex; flex-direction: column;
+            align-items: stretch; gap: 6px;
+            flex-shrink: 0; margin-top: 0;
+            width: 76px;
+        }
+
+        /* 统一两个按钮的宽度和外边距 */
+        .btn-outline, .btn-solid {
+            width: 100%; box-sizing: border-box; padding: 4px 6px;
+            font-size: 9px; white-space: nowrap;
+            display: flex; align-items: center; justify-content: center; gap: 3px;
+            border-radius: 4px; text-decoration: none; cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            line-height: 1.2;
+        }
+        .btn-outline svg, .btn-solid svg { width: 11px; height: 11px; }
+        .btn-outline { border: 1px solid #d0d0d0; background: #fff; color: #333; }
+        .btn-outline:hover { background: #f5f5f5; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .btn-solid { border: none; background: #1a1a1a; color: #fff; }
+        .btn-solid:hover { background: #333; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+        /* --- 端点弹窗 --- */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.3); z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff; border-radius: 12px; padding: 24px 28px;
+            max-width: 420px; width: 90%; box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        .modal-box h4 { margin: 0 0 16px 0; font-size: 15px; color: #1a1a1a; }
+        .modal-endpoint {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #f5f5f5; border: 1px solid #eee; border-radius: 6px;
+            padding: 8px 12px; margin-bottom: 10px;
+            font-family: "Courier New", monospace; font-size: 13px; color: #333;
+        }
+        .modal-copy-btn {
+            background: #1a1a1a; color: #fff; border: none; border-radius: 4px;
+            padding: 3px 10px; font-size: 11px; cursor: pointer;
+            flex-shrink: 0; margin-left: 10px; transition: background 0.2s;
+        }
+        .modal-copy-btn:hover { background: #444; }
+        .modal-note { font-size: 11px; color: #aaa; margin-top: 14px; line-height: 1.6; }
+        .modal-close {
+            display: block; margin-top: 16px; text-align: right;
+            font-size: 12px; color: #999; cursor: pointer;
+        }
+        .modal-close:hover { color: #333; }
+
+        /* --- 第二卡片磨砂效果 --- */
+        .card-frosted {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 0;
+            padding: 24px 20px;
+            margin-bottom: 20px;
+            box-shadow: none;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* 黑卡 + 顶部图标栏布局 */
+        .inner-black-wrap { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+
+        /* 横排图标导航 */
+        .side-nav {
+            display: flex; flex-direction: row; align-items: center; gap: 4px;
+            background: #fff; border-radius: 999px; padding: 4px 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08); flex-shrink: 0;
+            margin: 0; width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
+            -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .side-nav::-webkit-scrollbar { display: none; }
+
+        .side-nav-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: none;
+            background: transparent; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background 0.2s; color: #555;
+            flex-shrink: 0;
+        }
+        .side-nav-btn:hover { background: #f0f0f0; }
+        .side-nav-btn.active { background: #1a1a1a; color: #fff; }
+        .side-nav-btn svg { width: 16px; height: 16px; }
+
+        /* 分割线变成竖向 */
+        .side-nav-divider {
+            width: 2px; height: 14px;
+            background: #eee; border-radius: 999px; margin: 0 2px;
+        }
+
+        .inner-black-card {
+            background: #f2f2f2; border-radius: 16px;
+            padding: 24px 20px; min-height: 160px; color: #fff;
+            margin: 0; width: 100%; box-sizing: border-box;
+            position: relative;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        .tab-panel.flip-in {
+            display: block;
+            animation: flipPageIn 0.45s ease forwards;
+        }
+        .tab-panel.flip-out {
+            display: block;
+            animation: flipPageOut 0.2s ease forwards;
+        }
+
+        @keyframes flipPageIn {
+            0%   { opacity: 0; transform: rotateY(-25deg) translateX(-30px); }
+            100% { opacity: 1; transform: rotateY(0deg) translateX(0); }
+        }
+        @keyframes flipPageOut {
+            0%   { opacity: 1; transform: rotateY(0deg); }
+            100% { opacity: 0; transform: rotateY(25deg) translateX(30px); }
+        }
+
+        /* --- 面板内容样式 --- */
+        .panel-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .panel-num {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: bold; color: #1a1a1a;
+            flex-shrink: 0;
+        }
+
+        .panel-title-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 0;
+            background: #fff;
+            border-radius: 999px;
+            padding: 5px 16px;
+            flex: 1;
+            position: relative;
+            overflow: visible;
+        }
+
+        .panel-quote-open {
+            font-size: 28px;
+            color: #1a1a1a;
+            font-family: Georgia, serif;
+            line-height: 1;
+            margin-right: 4px;
+            position: relative;
+            top: 4px;
+        }
+
+        .panel-quote-close {
+            font-size: 28px;
+            color: #1a1a1a;
+            font-family: Georgia, serif;
+            line-height: 1;
+            margin-left: 4px;
+            position: relative;
+            top: 4px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a1a1a;
+        }
+
+        .panel-title-en {
+            font-size: 10px;
+            color: #aaa;
+            margin-left: 16px;
+        }
+
+        .panel-hint {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            margin: 0 0 18px 48px;
+        }
+
+        /* 叠加圆圈区域 - 替换为轮播圆圈 */
+        .group-carousel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 16px 0 0 0;
+            position: relative;
+        }
+
+        .carousel-arrow {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            color: #1a1a1a;
+            font-size: 14px; font-weight: bold;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+        .carousel-arrow:hover { background: rgba(255,255,255,0.85); }
+
+        .carousel-main-circle {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: none;
+        }
+        .carousel-main-circle:hover { transform: scale(1.05); }
+
+        .carousel-group-name {
+            font-size: 16px; font-weight: bold; color: #1a1a1a;
+        }
+        .carousel-group-sub {
+            font-size: 10px; color: #888; margin-top: 2px;
+        }
+
+        /* --- 充值面板 --- */
+        .recharge-header {
+            display: flex;
+            align-items: baseline;
+            gap: 3px;
+            margin-bottom: 10px;
+            margin-top: -10px;
+            margin-left: -10px;
+        }
+        .recharge-title-en {
+            font-size: 15px;
+            font-weight: 800;
+            color: #333;
+        }
+        .recharge-divider {
+            font-size: 13px;
+            color: #aaa;
+            margin-left: 2px;
+        }
+        .recharge-title-zh {
+            font-size: 8px;
+            color: #555;
+            margin-left: 1px;
+        }
+        .recharge-line-wrap {
+            position: relative;
+            height: 6px;
+            margin-bottom: 18px;
+            margin-left: -10px;
+        }
+        .recharge-line-white {
+            position: absolute;
+            left: 0; right: 16px;
+            top: 50%; transform: translateY(-50%);
+            height: 1.5px;
+            background: #fff;
+            border-radius: 999px;
+        }
+        .recharge-line-black {
+            position: absolute;
+            left: 36px;
+            width: 48px;
+            top: 50%; transform: translateY(-50%);
+            height: 3px;
+            background: #1a1a1a;
+            border-radius: 999px;
+        }
+
+        .recharge-pill {
+            display: inline-block;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 16px;
+            border-radius: 999px;
+            margin-left: -10px;
+            margin-bottom: 10px;
+        }
+
+        .recharge-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 0 -10px;
+        }
+        .recharge-steps li {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 5px;
+        }
+        .recharge-dot {
+            font-weight: 900;
+            font-size: 16px;
+            color: #333;
+            line-height: 1;
+        }
+
+        .recharge-split-bar {
+            display: flex;
+            margin-top: 20px;
+            margin-left: -10px;
+            height: 34px;
+            overflow: hidden;
+            border-radius: 6px;
+            position: relative;
+        }
+        .rsb-left {
+            flex: 1;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            position: relative;
+            z-index: 1;
+            padding-right: 10px;
+        }
+        .rsb-left:hover { opacity: 0.85; }
+        .rsb-right {
+            flex: 1;
+            background: #fff;
+            color: #1a1a1a;
+            font-size: 11px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+            z-index: 1;
+            padding-left: 10px;
+        }
+        .rsb-right:hover { background: #f5f5f5; }
+        .rsb-slash {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .rsb-slash svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 群弹窗 - 白色主体 */
+        .group-modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); z-index: 2000;
+            align-items: center; justify-content: center;
+        }
+        .group-modal-overlay.active { display: flex; }
+
+        .group-modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px 28px;
+            max-width: 380px; width: 90%;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+        }
+        .group-modal-box h4 {
+            margin: 0 0 4px 0; font-size: 16px; color: #1a1a1a; font-weight: bold;
+        }
+        .group-modal-box .gm-hint {
+            font-size: 11px; color: #aaa; margin: 0 0 16px 0;
+        }
+        .gm-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; border-radius: 10px;
+            background: #f5f5f5;
+            border: 1px solid #eee;
+            text-decoration: none; margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+        .gm-item:hover { background: #ebebeb; }
+        .gm-label { font-size: 12px; color: #999; width: 28px; flex-shrink: 0; }
+        .gm-num { font-size: 13px; color: #1a1a1a; font-family: "Courier New", monospace; flex: 1; }
+        .gm-arrow { color: #bbb; font-size: 14px; }
+        .gm-close {
+            display: block; margin-top: 14px; text-align: right;
+            font-size: 12px; color: #bbb; cursor: pointer;
+        }
+        .gm-close:hover { color: #333; }
+
+        /* --- 通用内容卡片 --- */
+        .content-card h3 {
+            display: flex; align-items: center;
+            font-size: 18px; color: #333; margin-top: 0; margin-bottom: 15px;
+        }
+        .content-card h3 .icon { width: 24px; height: 24px; margin-right: 10px; }
+        .content-card ul { padding-left: 20px; margin: 10px 0; }
+        .content-card li { margin-bottom: 8px; }
+
+        .content-card .code {
+            background-color: #f5f5f5; padding: 4px 8px; border-radius: 4px;
+            font-family: "Courier New", monospace; font-size: 14px;
+            word-break: break-all; display: inline-block;
+            border: 1px solid #eee; transition: background-color 0.2s; cursor: pointer;
+        }
+        .content-card .code:hover { background-color: #ebebeb; }
+        .content-card .highlight { color: #d9534f; font-weight: bold; }
+        .content-card .sub-note {
+            font-size: 13px; color: #999; background-color: #fafafa;
+            padding: 10px; border-radius: 6px; margin-top: 15px;
+        }
+
+        .click-me-text {
+            background-color: #89CFF0; color: white;
+            padding: 1px 8px; border-radius: 12px;
+            font-size: 12px; font-weight: bold; display: inline-block;
+        }
+
+        /* 售后群列表样式 */
+        .group-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .group-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .group-list-item::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: #1a1a1a;
+            border-radius: 0 2px 2px 0;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .group-list-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .group-list-item:hover::before { opacity: 1; }
+        .group-item-index {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: #1a1a1a;
+            flex-shrink: 0;
+            transition: all 0.25s;
+        }
+        .group-list-item:hover .group-item-index {
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .group-item-info { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+        .group-item-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+        .group-item-num { font-size: 11px; color: #aaa; font-family: "Courier New", monospace; }
+        .group-item-arrow {
+            font-size: 13px; color: #ccc;
+            transition: all 0.25s; flex-shrink: 0;
+        }
+        .group-list-item:hover .group-item-arrow {
+            color: #1a1a1a;
+            transform: translateX(3px);
+        }
+        .group-list-footer {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #bbb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- 1. 标题卡片 -->
+        <div class="title-card">
+            <div class="title-card-left">
+                <div class="title-card-avatar">
+                    <img src="https://i.postimg.cc/JD5mf95Q/image.png" alt="千岛API">
+                </div>
+                <div class="title-card-info">
+                    <p class="title-card-name">千岛API</p>
+                    <p class="title-card-sub" onclick="document.getElementById('endpointModal').classList.add('active')" style="cursor:pointer;">https://api2.qiandao.mom</p>
+                </div>
+            </div>
+            <div class="title-card-right">
+                <a href="https://docs.qq.com/doc/DWGh2bGhVdkV0cUF6" target="_blank" class="btn-outline">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    设置教程
+                </a>
+                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=unCQGuOOXp%2FzW5v3uxP%2FmPTmO7xzl6Y1Rxqw%2FxQw0FZfFJtUPj7cu%2FmU6vkTG%2Fp9&busi_data=eyJncm91cENvZGUiOiIxMDkwNTc5OTE3IiwidG9rZW4iOiJoM25EN0FJcU1Mc25zaWx1d3ErL2VRZUZoZGptaXVzZXlFa2tSK3dVYzZUNU5CajZjNzVSU0V2T2RNK3U1M2JSIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=sCpYsS3fUiq4J183Z1LekcJPjUk6_aZB-eumDtMgxOv4aNWbqfYNsm3vHRPxUQYtmf5FfbBOHk9qTMwNoUHGlg&svctype=4&tempid=h5_group_info" target="_blank" class="btn-solid">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    通知群
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. 主功能卡片 -->
+        <div class="card-frosted">
+            <div class="inner-black-wrap">
+                <!-- 左侧图标导航 -->
+                <div class="side-nav">
+                    <button class="side-nav-btn active" onclick="switchTab('group', this)" title="售后群">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('recharge', this)" title="充值">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M2 10h20"/>
+                            <path d="M6 15h4"/>
+                        </svg>
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('partner', this)" title="合作的小手机">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="side-nav-divider"></div>
+                    <button class="side-nav-btn" onclick="switchTab('groups', this)" title="设置指南">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- 右侧黑色内容卡片 -->
+                <div class="inner-black-card">
+                    <div class="tab-panel active" id="panel-group">
+                        <div class="panel-section">
+                            <div class="panel-section-header">
+                                <div class="panel-num">01</div>
+                                <div class="panel-title-wrap">
+                                    <span class="panel-quote-open">"</span>
+                                    <span class="panel-title">售后群</span>
+                                    <span class="panel-title-en">After-sales groups</span>
+                                    <span class="panel-quote-close">"</span>
+                                </div>
+                            </div>
+                            <div class="group-list">
+                                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=dkNKn%2FMe4vdjwJUcRrrj3qy2JcFNptLow7fSgtFlOrSn%2B1HtkK0C4P1WD8sNhAXz&busi_data=eyJncm91cENvZGUiOiIxMDY0MzY0NzIyIiwidG9rZW4iOiIzdlFEWGZNZEp3T1YyUGtVd0tMK3RWUFdaY2ZWaEllNFByZjZ4MjRTc2pEZ0g5Y3kyOVhyUzg5b0FTZ0JFVktaIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=rSFAS5g3BfzVLS_QxsRZCFkG9_xfSxeIpnCDVmoii8glyRdM1tIN7oSUcGCumTCwfMlBsuJN7QiBwnlDpgSuMA&svctype=4&tempid=h5_group_info" target="_blank" class="group-list-item">
+                                    <span class="group-item-index">1</span>
+                                    <div class="group-item-info"><span class="group-item-name">一群</span><span class="group-item-num">1064364722</span></div>
+                                    <span class="group-item-arrow">→</span>
+                                </a>
+                                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=O4sfIjhpFotN8VofzSjm8z15CzbMww9erHvx3NXTWzcSBN%2B%2FAlRF1uW%2BEzY%2BOqe1&busi_data=eyJncm91cENvZGUiOiIxMDM0NzA5ODUwIiwidG9rZW4iOiJlVFlMWFhYeStVMEIwKzVyaVU5ZUhpeDZGMmZIdlBzeDg2c1NiYU9ZaEhkMjJ4WWtTWjlZUnVaYm9SM09LNTJZIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=VZ8dzNiHzz7SVfAITqDVQOEOaazD9K4HlbMBcE9kVAfi1M2XmugsVpkst78RhWzkJ_WBBDM7laAVjf2OtCoBYQ&svctype=4&tempid=h5_group_info" target="_blank" class="group-list-item">
+                                    <span class="group-item-index">2</span>
+                                    <div class="group-item-info"><span class="group-item-name">二群</span><span class="group-item-num">1034709850</span></div>
+                                    <span class="group-item-arrow">→</span>
+                                </a>
+                                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=t5VzY0xY5mSd7UmeC0xmfbQBUunb1QqpfPrPlxj2GV0BWmcqElCh%2FG0ZLWyGpwdc&busi_data=eyJncm91cENvZGUiOiIxMDcxMTQ3NTYzIiwidG9rZW4iOiJnVElGUEl0RXkyL3RZb0xzZ2dnUDEwU1BZYTNnK2ZVWHIwdjBEcjJ5eE5EZTBMUzNmM0ZSS2tTQVlzREFSTm45IiwidWluIjoiMjgwNTMwMzY5OSJ9&data=UmL9VwExN8TFecy5mcQ3sor6h3Z1RgdfkpJ7WQBVEKTuyFYspyLpXe2hwZbRHEVtrPDqv1C0TuxBFWV0TKCKaA&svctype=4&tempid=h5_group_info" target="_blank" class="group-list-item">
+                                    <span class="group-item-index">3</span>
+                                    <div class="group-item-info"><span class="group-item-name">三群</span><span class="group-item-num">1071147563</span></div>
+                                    <span class="group-item-arrow">→</span>
+                                </a>
+                                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=nk6Lc0fzyceEB3%2BwOZBpS0mPjH%2FIKYSl%2BQ9CRXfpH3jA881xLC3Nf7gmySqBEcAC&busi_data=eyJncm91cENvZGUiOiI4OTcwNDQzMjMiLCJ0b2tlbiI6Im9YdnFjZmprZ1VRVzR1NGEvZGZOK3dPU1FWMS8wUnluUWlUZTZ1NzVySGd1aUV2YUJrT294VjhvMExCb1Y2Q0siLCJ1aW4iOiIyODA1MzAzNjk5In0%3D&data=ZUNmvmFMxRQG8ODrhRtf3IL98fCaJk4cfnCk3X__W31w8ns9QotIwZ6mb6IBJ9S4R9pLD-jATlludx4E52kU2Q&svctype=4&tempid=h5_group_info" target="_blank" class="group-list-item">
+                                    <span class="group-item-index">4</span>
+                                    <div class="group-item-info"><span class="group-item-name">四群</span><span class="group-item-num">897044323</span></div>
+                                    <span class="group-item-arrow">→</span>
+                                </a>
+                                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=pBFLiJOxiU78AN%2FLN2CIg6OJ4CM%2BAu1exJ134VSubFh3DWAIBfcqiFtWnuo2FotZ&busi_data=eyJncm91cENvZGUiOiIxMDgxMzkyMTA5IiwidG9rZW4iOiJzTGNva3B0UitEQk1KZGRVU2t1RHEzcFFrdFd1UmJyS3BVMkxBYmcwaE9kdDRmcURYN3FMdzdJeUxtRVV5VFh5IiwidWluIjoiMjgwNTMwMzY5OSJ9&data=IP-kJuw2AqKDNOcRlZAo5YpK7NtWS_DBp2515OyBtna8F3HNJqU3oLXInKAIKnd_paH26v1hlNPW0BV48dodSQ&svctype=4&tempid=h5_group_info" target="_blank" class="group-list-item">
+                                    <span class="group-item-index">5</span>
+                                    <div class="group-item-info"><span class="group-item-name">五群</span><span class="group-item-num">1081392109</span></div>
+                                    <span class="group-item-arrow">→</span>
+                                </a>
+                                <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=XbLX6F2W714Jfgr7inawjBSHur846JBSWu71H7CLX62IQ66Rpv9qD5s2QRWCOUsI&busi_data=eyJncm91cENvZGUiOiIxMDU5OTgyOTA2IiwidG9rZW4iOiJQQk51dCtLYVpPNXN6Y05ydFNvU2lSMVU0ZzJiMjhUb2Zyb2ZaSm1BRVY0ZjAzYlZxdFJLN3lSWG53am5JUXFyIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=uDCYWT1DYo61a8FQBBs6Qt3Hn5qduarJEv-s3mWve4S15Ub3-wkBNgvho4PIUeSP2l2nhp4a5cz_dJA4-x1SJA&svctype=4&tempid=h5_group_info" target="_blank" class="group-list-item">
+                                    <span class="group-item-index">6</span>
+                                    <div class="group-item-info"><span class="group-item-name">六群</span><span class="group-item-num">1059982906</span></div>
+                                    <span class="group-item-arrow">→</span>
+                                </a>
+                            </div>
+                            <div class="group-list-footer">若群已满请选择其他群加入</div>
+                        </div>
+                    </div>
+                    <div class="tab-panel" id="panel-recharge">
+                        <div class="recharge-header">
+                            <span class="recharge-title-en">About Recharge</span>
+                            <span class="recharge-divider">/</span>
+                            <span class="recharge-title-zh">1r 等于站内 100 额度</span>
+                        </div>
+                        <div class="recharge-line-wrap">
+                            <div class="recharge-line-white"></div>
+                            <div class="recharge-line-black"></div>
+                        </div>
+                        <div class="recharge-pill">站内充值</div>
+                        <ul class="recharge-steps">
+                            <li><span class="recharge-dot">·</span>登录好账号 - 点击右上角的头像 - 再点击钱包管理 - 即可看到在线充值</li>
+                        </ul>
+                        <div class="recharge-split-bar">
+                            <div class="rsb-left" onclick="document.getElementById('card-shop-modal').classList.add('active')">卡网充值</div>
+                            <div class="rsb-slash"><svg viewBox="0 0 34 34" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><polygon points="34,0 0,0 0,34" fill="#1a1a1a"/><polygon points="34,0 0,34 34,34" fill="#ffffff"/></svg></div>
+                            <div class="rsb-right" onclick="document.getElementById('kefu-modal').classList.add('active')">人工客服</div>
+                        </div>
+                    </div>
+                    <div class="tab-panel" id="panel-partner">
+                        <div class="panel-section-header">
+                            <div class="panel-num">04</div>
+                            <div class="panel-title-wrap">
+                                <span class="panel-quote-open">"</span>
+                                <span class="panel-title">合作的小手机</span>
+                                <span class="panel-title-en">Partner Phones</span>
+                                <span class="panel-quote-close">"</span>
+                            </div>
+                        </div>
+                        <div style="background:#fff; border-radius:12px; padding:14px 16px; margin-top:14px; margin-bottom:10px;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span style="background:#1a1a1a; color:#fff; font-size:10px; font-weight:600; padding:2px 10px; border-radius:999px;">关于合作</span>
+                            </div>
+                            <p style="font-size:12px; color:#555; margin:0; line-height:1.8;">本站点与 <span style="font-weight:700; color:#1a1a1a;">Toutou 小手机</span> 正在合作中。作者有对本站点进行优化，以及使用本站点模型测试相关功能。</p>
+                            <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #eee;">
+                                <p style="font-size:11px; color:#aaa; margin:0; line-height:1.7;">作者是女生，本站站长与管理也都是女生，身份证可打码放出的那种，某些人请别给我们做变性手术了，请放心使用游玩～</p>
+                            </div>
+                        </div>
+                        <!-- Toutou 群 -->
+                        <div style="background:#fff; border-radius:12px; padding:10px 16px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="background:#1a1a1a; color:#fff; font-size:10px; font-weight:600; padding:2px 10px; border-radius:999px;">Toutou 小手机</span>
+                                </div>
+                                <span onclick="document.getElementById('toutou-group-modal').classList.add('active')" style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#999; cursor:pointer; padding:4px 10px; background:#f5f5f5; border-radius:999px; transition:background 0.2s;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>查看群聊</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-panel" id="panel-groups">
+                        <div class="panel-section-header">
+                            <div class="panel-num">05</div>
+                            <div class="panel-title-wrap">
+                                <span class="panel-quote-open">"</span>
+                                <span class="panel-title">设置指南</span>
+                                <span class="panel-title-en">Settings Guide</span>
+                                <span class="panel-quote-close">"</span>
+                            </div>
+                        </div>
+                        <!-- 获取令牌 -->
+                        <div style="background:#fff; border-radius:12px; padding:14px 16px; margin-top:14px; margin-bottom:10px;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span style="background:#1a1a1a; color:#fff; font-size:10px; font-weight:600; padding:2px 10px; border-radius:999px;">获取令牌</span>
+                            </div>
+                            <div style="font-size:12px; color:#555; line-height:1.8; margin:0;">
+                                <p style="margin:0 0 4px 0;">① 点击控制台，再点左上角后选择令牌管理</p>
+                                <p style="margin:0 0 4px 0;">② 显示操作栏，点击<span style="font-weight:600; color:#1a1a1a;">添加令牌</span></p>
+                                <p style="margin:0 0 4px 0;">③ 名称随意，勾选<span style="font-weight:600; color:#1a1a1a;">无限额度</span>、<span style="font-weight:600; color:#1a1a1a;">永不过期</span>，分组选择<span style="font-weight:600; color:#d9534f;">千岛酱</span></p>
+                                <p style="margin:0;">④ 创建好令牌后，点击密钥（SK）后方的<span style="font-weight:600; color:#1a1a1a;">复制</span>，填写到自己软件对应位置即可</p>
+                            </div>
+                        </div>
+                        <!-- 分组介绍 -->
+                        <div style="background:#fff; border-radius:12px; padding:14px 16px; margin-bottom:10px;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span style="background:#1a1a1a; color:#fff; font-size:10px; font-weight:600; padding:2px 10px; border-radius:999px;">分组介绍</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:6px;">
+                                <div style="display:flex; align-items:center; gap:8px; padding:6px 10px; background:#f5f5f5; border-radius:8px;"><span style="font-size:12px; font-weight:700; color:#1a1a1a; width:52px; flex-shrink:0;">千岛酱</span><span style="font-size:11px; color:#888;">默认全模型</span></div>
+                                <div style="display:flex; align-items:center; gap:8px; padding:6px 10px; background:#f5f5f5; border-radius:8px;"><span style="font-size:12px; font-weight:700; color:#1a1a1a; width:52px; flex-shrink:0;">柠檬酱</span><span style="font-size:11px; color:#888;">Gemini 专属</span></div>
+                                <div style="display:flex; align-items:center; gap:8px; padding:6px 10px; background:#f5f5f5; border-radius:8px;"><span style="font-size:12px; font-weight:700; color:#1a1a1a; width:52px; flex-shrink:0;">凯撒酱</span><span style="font-size:11px; color:#888;">Claude 专属</span></div>
+                                <div style="display:flex; align-items:center; gap:8px; padding:6px 10px; background:#f5f5f5; border-radius:8px;"><span style="font-size:12px; font-weight:700; color:#1a1a1a; width:52px; flex-shrink:0;">芥末酱</span><span style="font-size:11px; color:#888;">Deepseek 专属</span></div>
+                            </div>
+                        </div>
+                        <!-- 模型监控 -->
+                        <a href="https://status.qiandao.mom" target="_blank" style="display:flex; align-items:center; justify-content:space-between; background:#fff; border-radius:12px; padding:12px 16px; text-decoration:none; transition:box-shadow 0.2s;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:28px; height:28px; border-radius:50%; background:#f5f5f5; display:flex; align-items:center; justify-content:center;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                </div>
+                                <span style="font-size:12px; color:#1a1a1a; font-weight:500;">模型状态监控</span>
+                            </div>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 服务声明 -->
+        <div style="background:rgba(255,255,255,0.75); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.5); padding:24px 32px; margin-bottom:20px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                <div style="width:3px; height:16px; background:#1a1a1a; border-radius:999px;"></div>
+                <span style="font-size:14px; font-weight:700; color:#1a1a1a;">服务声明</span>
+                <span style="font-size:10px; color:#bbb; margin-left:4px;">Service Statement</span>
+            </div>
+            <p style="font-size:12px; color:#999; margin:0; line-height:1.9;">请遵守《生成式人工智能服务管理暂行办法》及相关法律法规，本站提供的 Google 及 Claude 等 API 相关资源，仅限合法技术学习与测试用途，严禁任何违反中国及国际法律法规的行为。使用者需自行承担合规责任，本群及资源提供者不承担任何连带责任。</p>
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.05);">
+                <p style="font-size:11px; color:#bbb; margin:0;">所有使用者必须在遵守国家法律法规的前提下使用本服务。</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 群弹窗 -->
+    <div class="group-modal-overlay" id="groupModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="group-modal-box">
+            <h4>选择群加入</h4>
+            <p class="gm-hint">点击任意群号即可跳转 · 若群已满请选择其他群</p>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=dkNKn%2FMe4vdjwJUcRrrj3qy2JcFNptLow7fSgtFlOrSn%2B1HtkK0C4P1WD8sNhAXz&busi_data=eyJncm91cENvZGUiOiIxMDY0MzY0NzIyIiwidG9rZW4iOiIzdlFEWGZNZEp3T1YyUGtVd0tMK3RWUFdaY2ZWaEllNFByZjZ4MjRTc2pEZ0g5Y3kyOVhyUzg5b0FTZ0JFVktaIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=rSFAS5g3BfzVLS_QxsRZCFkG9_xfSxeIpnCDVmoii8glyRdM1tIN7oSUcGCumTCwfMlBsuJN7QiBwnlDpgSuMA&svctype=4&tempid=h5_group_info" target="_blank" class="gm-item">
+                <span class="gm-label">一群</span>
+                <span class="gm-num">1064364722</span>
+                <span class="gm-arrow">→</span>
+            </a>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=O4sfIjhpFotN8VofzSjm8z15CzbMww9erHvx3NXTWzcSBN%2B%2FAlRF1uW%2BEzY%2BOqe1&busi_data=eyJncm91cENvZGUiOiIxMDM0NzA5ODUwIiwidG9rZW4iOiJlVFlMWFhYeStVMEIwKzVyaVU5ZUhpeDZGMmZIdlBzeDg2c1NiYU9ZaEhkMjJ4WWtTWjlZUnVaYm9SM09LNTJZIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=VZ8dzNiHzz7SVfAITqDVQOEOaazD9K4HlbMBcE9kVAfi1M2XmugsVpkst78RhWzkJ_WBBDM7laAVjf2OtCoBYQ&svctype=4&tempid=h5_group_info" target="_blank" class="gm-item">
+                <span class="gm-label">二群</span>
+                <span class="gm-num">1034709850</span>
+                <span class="gm-arrow">→</span>
+            </a>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=t5VzY0xY5mSd7UmeC0xmfbQBUunb1QqpfPrPlxj2GV0BWmcqElCh%2FG0ZLWyGpwdc&busi_data=eyJncm91cENvZGUiOiIxMDcxMTQ3NTYzIiwidG9rZW4iOiJnVElGUEl0RXkyL3RZb0xzZ2dnUDEwU1BZYTNnK2ZVWHIwdjBEcjJ5eE5EZTBMUzNmM0ZSS2tTQVlzREFSTm45IiwidWluIjoiMjgwNTMwMzY5OSJ9&data=UmL9VwExN8TFecy5mcQ3sor6h3Z1RgdfkpJ7WQBVEKTuyFYspyLpXe2hwZbRHEVtrPDqv1C0TuxBFWV0TKCKaA&svctype=4&tempid=h5_group_info" target="_blank" class="gm-item">
+                <span class="gm-label">三群</span>
+                <span class="gm-num">1071147563</span>
+                <span class="gm-arrow">→</span>
+            </a>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=nk6Lc0fzyceEB3%2BwOZBpS0mPjH%2FIKYSl%2BQ9CRXfpH3jA881xLC3Nf7gmySqBEcAC&busi_data=eyJncm91cENvZGUiOiI4OTcwNDQzMjMiLCJ0b2tlbiI6Im9YdnFjZmprZ1VRVzR1NGEvZGZOK3dPU1FWMS8wUnluUWlUZTZ1NzVySGd1aUV2YUJrT294VjhvMExCb1Y2Q0siLCJ1aW4iOiIyODA1MzAzNjk5In0%3D&data=ZUNmvmFMxRQG8ODrhRtf3IL98fCaJk4cfnCk3X__W31w8ns9QotIwZ6mb6IBJ9S4R9pLD-jATlludx4E52kU2Q&svctype=4&tempid=h5_group_info" target="_blank" class="gm-item">
+                <span class="gm-label">四群</span>
+                <span class="gm-num">897044323</span>
+                <span class="gm-arrow">→</span>
+            </a>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=pBFLiJOxiU78AN%2FLN2CIg6OJ4CM%2BAu1exJ134VSubFh3DWAIBfcqiFtWnuo2FotZ&busi_data=eyJncm91cENvZGUiOiIxMDgxMzkyMTA5IiwidG9rZW4iOiJzTGNva3B0UitEQk1KZGRVU2t1RHEzcFFrdFd1UmJyS3BVMkxBYmcwaE9kdDRmcURYN3FMdzdJeUxtRVV5VFh5IiwidWluIjoiMjgwNTMwMzY5OSJ9&data=IP-kJuw2AqKDNOcRlZAo5YpK7NtWS_DBp2515OyBtna8F3HNJqU3oLXInKAIKnd_paH26v1hlNPW0BV48dodSQ&svctype=4&tempid=h5_group_info" target="_blank" class="gm-item">
+                <span class="gm-label">五群</span>
+                <span class="gm-num">1081392109</span>
+                <span class="gm-arrow">→</span>
+            </a>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=XbLX6F2W714Jfgr7inawjBSHur846JBSWu71H7CLX62IQ66Rpv9qD5s2QRWCOUsI&busi_data=eyJncm91cENvZGUiOiIxMDU5OTgyOTA2IiwidG9rZW4iOiJQQk51dCtLYVpPNXN6Y05ydFNvU2lSMVU0ZzJiMjhUb2Zyb2ZaSm1BRVY0ZjAzYlZxdFJLN3lSWG53am5JUXFyIiwidWluIjoiMjgwNTMwMzY5OSJ9&data=uDCYWT1DYo61a8FQBBs6Qt3Hn5qduarJEv-s3mWve4S15Ub3-wkBNgvho4PIUeSP2l2nhp4a5cz_dJA4-x1SJA&svctype=4&tempid=h5_group_info" target="_blank" class="gm-item">
+                <span class="gm-label">六群</span>
+                <span class="gm-num">1059982906</span>
+                <span class="gm-arrow">→</span>
+            </a>
+            <span class="gm-close" onclick="document.getElementById('groupModal').classList.remove('active')">关闭</span>
+        </div>
+    </div>
+
+    <!-- 卡网充值弹窗 -->
+    <div class="group-modal-overlay" id="card-shop-modal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="group-modal-box" style="max-width: 420px;">
+            <h4>卡网充值</h4>
+            <div style="background:#f5f5f5; border-radius:10px; padding:14px 16px; margin-bottom:14px;">
+                <p style="font-size:12px; color:#555; margin:0 0 10px; line-height:1.7;">在卡网购买额度兑换码，支持微信、支付宝。</p>
+                <a href="https://wzyp.cn/shop/4AFL9R3U" rel="noopener" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:6px; background:#1a1a1a; color:#fff; text-decoration:none; border-radius:6px; padding:8px 0; font-size:12px; font-weight:500; transition:opacity 0.2s;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    前往卡网购买额度兑换码
+                </a>
+            </div>
+            <span class="gm-close" onclick="document.getElementById('card-shop-modal').classList.remove('active')">关闭</span>
+        </div>
+    </div>
+
+    <!-- 人工客服弹窗 -->
+    <div class="group-modal-overlay" id="kefu-modal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="group-modal-box">
+            <h4>人工客服</h4>
+            <p style="font-size:13px; color:#555; margin:0 0 14px 0; line-height:1.8;">进入售后群，直接寻找一位在线客服私信，即可进行人工充值。</p>
+            <div style="background:#f5f5f5; border-radius:8px; padding:10px 14px; margin-bottom:14px;">
+                <p style="font-size:11px; color:#999; margin:0; line-height:1.7;">比较推荐使用<span style="color:#1a1a1a; font-weight:600;">站内在线充值</span>与<span style="color:#1a1a1a; font-weight:600;">卡网充值</span>，客服有时候不能及时回复。</p>
+            </div>
+            <span class="gm-close" onclick="document.getElementById('kefu-modal').classList.remove('active')">关闭</span>
+        </div>
+    </div>
+
+    <!-- 端点弹窗 -->
+    <div class="modal-overlay" id="endpointModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="modal-box">
+            <h4>选择端点地址</h4>
+            <div class="modal-endpoint">
+                <span>https://api2.qiandao.mom</span>
+                <button class="modal-copy-btn" onclick="modalCopy('https://api2.qiandao.mom', this)">复制</button>
+            </div>
+            <div class="modal-endpoint">
+                <span>https://api.qiandao.mom</span>
+                <button class="modal-copy-btn" onclick="modalCopy('https://api.qiandao.mom', this)">复制</button>
+            </div>
+            <p class="modal-note">端点内带2为无国内回程优化端点，适合开了梯子玩软件的宝宝，国内网络直接玩的宝宝请用api2。端点是否需要加"/v1"后缀，请根据玩的软件自行选择。</p>
+            <span class="modal-close" onclick="document.getElementById('endpointModal').classList.remove('active')">关闭</span>
+        </div>
+    </div>
+
+    <script>
+        // 轮播群
+        const groups = ['一群','二群','三群','四群','五群','六群'];
+        let carouselIdx = 0;
+        function carouselPrev() {
+            carouselIdx = (carouselIdx - 1 + groups.length) % groups.length;
+            document.getElementById('carousel-name').textContent = groups[carouselIdx];
+        }
+        function carouselNext() {
+            carouselIdx = (carouselIdx + 1) % groups.length;
+            document.getElementById('carousel-name').textContent = groups[carouselIdx];
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            var circle = document.getElementById('carousel-circle');
+            if (circle) {
+                circle.addEventListener('click', function() {
+                    document.getElementById('groupModal').classList.add('active');
+                });
+            }
+        });
+
+        function switchTab(name, btn) {
+            document.querySelectorAll('.side-nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const currentPanel = document.querySelector('.tab-panel.active');
+            const nextPanel = document.getElementById('panel-' + name);
+
+            if (currentPanel === nextPanel) return;
+
+            if (currentPanel) {
+                currentPanel.classList.add('flip-out');
+                setTimeout(() => {
+                    currentPanel.classList.remove('flip-out', 'active');
+                }, 200);
+            }
+
+            setTimeout(() => {
+                nextPanel.style.display = '';
+                nextPanel.classList.add('flip-in', 'active');
+                setTimeout(() => nextPanel.classList.remove('flip-in'), 450);
+            }, 200);
+
+            // 控制提示文字显示
+            const hint = document.getElementById('group-hint');
+            if (hint) hint.style.display = (name === 'group') ? 'block' : 'none';
+        }
+
+        function modalCopy(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.innerText;
+                btn.innerText = '✓';
+                setTimeout(() => btn.innerText = orig, 1500);
+            });
+        }
+
+        function copyText(textToCopy, element) {
+            const originalText = element.innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                element.innerText = '✓ 已复制';
+                const orig = element.onclick;
+                element.onclick = null;
+                setTimeout(() => { element.innerText = originalText; element.onclick = orig; }, 1500);
+            }).catch(() => {
+                element.innerText = '失败,请手动复制';
+                setTimeout(() => { element.innerText = originalText; }, 2000);
+            });
+        }
+    </script>
+    <!-- Toutou群聊弹窗 -->
+    <div class="group-modal-overlay" id="toutou-group-modal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="group-modal-box">
+            <h4>Toutou 小手机 · 群聊</h4>
+            <p class="gm-hint">点击群号即可跳转加入</p>
+            <a href="javascript:void(0)" class="gm-item"><span class="gm-label">群聊</span><span class="gm-num">1017491314</span><span class="gm-arrow">→</span></a>
+            <span class="gm-close" onclick="document.getElementById('toutou-group-modal').classList.remove('active')">关闭</span>
+        </div>
+    </div>
+</body>
+</html>
